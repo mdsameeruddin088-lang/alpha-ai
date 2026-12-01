@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "ALPHA Browser Bridge",
+  "version": "1.0",
+  "description": "Connect the active Chrome tab to ALPHA.",
+  "permissions": [
+    "activeTab",
+    "scripting"
+  ],
+  "host_permissions": [
+    "http://localhost:8765/*"
+  ],
+  "action": {
+    "default_popup": "popup.html"
+  }
+}
