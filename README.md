@@ -26,6 +26,18 @@ Microphone, then wake word (Vosk), then speech to text (Groq Whisper, Vosk fallb
 | `hud.html`, `hud.py` | Interface and live status |
 | `intro*.html`, `sound*.js` | Opening animation and sounds |
 
+## Models (the "brain")
+ALPHA uses a hybrid design. No model weights are stored in this repo.
+
+| Job | Online (default) | Offline fallback |
+|---|---|---|
+| Thinking and planning | `openai/gpt-oss-120b` via Groq API | `qwen2.5:0.5b` via Ollama (change with `ALPHA_MODEL`) |
+| Speech to text | `whisper-large-v3-turbo` via Groq API | Vosk English model (local `model` folder) |
+
+If the internet or the cloud API fails, ALPHA falls back to the local models, so it keeps working offline.
+
+To set up the offline fallback, install [Ollama](https://ollama.com) and run `ollama pull qwen2.5:0.5b`.
+
 ## Setup
 1. Create a Python environment and run `pip install -r requirements.txt`
 2. Copy `.env.example` to `.env` and add your free Groq API key
@@ -39,4 +51,4 @@ Wake word and voice stay on the device. API keys live in `.env`, which is never 
 Python, Vosk, Groq, Ollama, espeak-ng, HTML/CSS/JS, on a Chromebook.
 
 ## Demo
-(Add your demo video or screenshot link here)
+![ALPHA HUD](hud-screenshot.png)
