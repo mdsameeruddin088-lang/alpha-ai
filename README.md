@@ -9,7 +9,7 @@ Voice assistants are either locked into big-tech ecosystems or too heavy for mod
 - **Wake word "Hey Alpha"** with offline speech recognition (Vosk)
 - **Cloud brain (Groq)** for chat and Whisper transcription, with a local Ollama fallback when offline
 - **Multi-step planner:** one sentence like "open YouTube and play a song, then write an email" becomes a plan of steps (open, search, play, write, say)
-- **Speaks back** using offline text-to-speech
+- **Speaks back** using offline text-to-speech with an Ultron-style voice effect
 - **Jarvis-style HUD:** a premium black interface with a rose-red AI orb and website shortcut tabs
 - **Animated cinematic intro** with sound
 - **Browser bridge and extension** so ALPHA can control the browser
@@ -20,6 +20,7 @@ Microphone, then wake word (Vosk), then speech to text (Groq Whisper, Vosk fallb
 | File | Role |
 |---|---|
 | `alpha.py` | Main loop: wake word, listening, running plans |
+| `voicefx.py` | Ultron-style voice effect on speech |
 | `brain.py` | Cloud chat and transcription |
 | `planner.py` | Turns a sentence into steps |
 | `browser_bridge.py`, `alpha-extension/` | Browser control |
@@ -51,4 +52,4 @@ Wake word and voice stay on the device. API keys live in `.env`, which is never 
 Python, Vosk, Groq, Ollama, espeak-ng, HTML/CSS/JS, on a Chromebook.
 
 ## Demo
-![ALPHA HUD](hud-screenshot.png)
+Run `python alpha.py` and open the HUD to see the interface.
