@@ -69,11 +69,12 @@ def say(t):
             input=t, text=True, check=True, timeout=90,
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
         )
+        subprocess.run(["/home/mdsameeruddin088/alpha-bg/venv/bin/python", "/home/mdsameeruddin088/alpha-bg/voicefx.py", "/tmp/alpha-speech.wav"], check=False, timeout=30)
         subprocess.run(["aplay", "-q", "/tmp/alpha-speech.wav"], check=True, timeout=90)
     except Exception as e:
         print("Piper speech error; using fallback:", e, flush=True)
         try:
-            subprocess.run(["espeak-ng", "-s", "165", t], timeout=60)
+            subprocess.run(["espeak-ng", "-v", "en-gb+m7", "-p", "10", "-s", "125", "-a", "200", t], timeout=60)
         except Exception as fallback_error:
             print("speech error:", fallback_error, flush=True)
     mute_until = time.time() + 0.3
