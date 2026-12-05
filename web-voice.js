@@ -2,7 +2,7 @@
 (function () {
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   var synth = window.speechSynthesis;
-  var rec = null, active = false, speaking = false;
+  var rec = null, active = false, speaking = false, listening = false;
   var SITES = {
     youtube: "https://www.youtube.com", google: "https://www.google.com", gmail: "https://mail.google.com",
     github: "https://github.com", maps: "https://maps.google.com", chatgpt: "https://chatgpt.com",
@@ -24,7 +24,7 @@
 
   var ov = document.createElement("div");
   ov.id = "aw-ov";
-  ov.innerHTML = "<h1>ALPHA</h1><p>Click anywhere to activate</p><p style='font-size:13px'>Then say \"Alpha\" followed by your command. Use Chrome or Edge with the microphone allowed.</p>";
+  ov.innerHTML = "<h1>ALPHA</h1><p>Click anywhere to activate</p><p style='font-size:13px'>Then just speak your command, for example: open YouTube. Use Chrome or Edge with the microphone allowed.</p>";
   document.body.appendChild(ov);
 
   var p = document.createElement("div");
@@ -36,8 +36,11 @@
 
   function pickVoice() {
     var v = synth.getVoices();
-    for (var i = 0; i < v.length; i++) if (/en/i.test(v[i].lang) && /male|david|daniel|google uk english male|alex/i.test(v[i].name)) return v[i];
-    for (var j = 0; j < v.length; j++) if (/^en/i.test(v[j].lang)) return v[j];
+    var prefs = [/google uk english male/i, /microsoft (david|mark|guy|ryan)/i, /daniel/i, /alex/i, /fred/i, /\bmale\b/i, /david|mark|james|george|tom/i];
+    for (var k = 0; k < prefs.length; k++)
+      for (var i = 0; i < v.length; i++) if (/^en/i.test(v[i].lang) && prefs[k].test(v[i].name)) return v[i];
+    for (var j = 0; j < v.length; j++) if (/^en/i.test(v[j].lang) && !/female|zira|samantha|susan|hazel|karen|victoria|google us english/i.test(v[j].name)) return v[j];
+    for (var n = 0; n < v.length; n++) if (/^en/i.test(v[n].lang)) return v[n];
     return null;
   }
   function say(text) {
@@ -46,9 +49,9 @@
     synth.cancel();
     var u = new SpeechSynthesisUtterance(text);
     var v = pickVoice(); if (v) u.voice = v;
-    u.pitch = 0.55; u.rate = 0.92; u.volume = 1;
+    u.pitch = 0.2; u.rate = 0.88; u.volume = 1;
     u.onstart = function () { speaking = true; status("SPEAKING"); };
-    u.onend = u.onerror = function () { speaking = false; status(active ? "LISTENING" : "OFFLINE"); };
+    u.onend = u.onerror = function () { setTimeout(function () { speaking = false; }, 700); status(active ? "LISTENING" : "OFFLINE"); };
     synth.speak(u);
   }
   if (synth) synth.onvoiceschanged = function () {};
@@ -71,7 +74,7 @@
 
   function handle(raw) {
     var t = raw.toLowerCase().replace(/[.,!?]/g, "").trim();
-    t = t.replace(/\b(hey |hi |ok |okay )?(alpha|alfa|alpa|elfa|olfa)\b[ ,]*/g, "").trim();
+    t = t.replace(/\b(hey |hi |ok |okay |a )?(alpha|alfa|alpa|elfa|olfa|hair fall|hey fall|alva|alfie|al fa)\b[ ,]*/g, "").trim();
     if (!t) { say("Yes? I am listening."); return; }
     var m;
     if ((m = t.match(/^play (.+?)(?: on youtube)?$/))) { openUrl("https://www.youtube.com/results?search_query=" + encodeURIComponent(m[1]), "YouTube results for " + m[1]); return; }
@@ -103,19 +106,21 @@
     rec.onresult = function (e) {
       if (speaking) return;
       var res = e.results[e.results.length - 1];
-      if (res.isFinal) onText(res[0].transcript, true);
+      if (res.isFinal) onText(res[0].transcript, false);
     };
     rec.onerror = function (e) {
       if (e.error === "not-allowed" || e.error === "service-not-allowed") { active = false; status("MIC BLOCKED"); say("Microphone is blocked. Click the lock icon in the address bar and allow the microphone, or type commands below."); }
     };
-    rec.onend = function () { if (active) { try { rec.start(); } catch (e) {} } };
+    rec.onstart = function () { listening = true; };
+    rec.onend = function () { listening = false; if (active) setTimeout(function () { try { rec.start(); } catch (e) {} }, 250); };
     active = true;
     try { rec.start(); status("LISTENING"); } catch (e) {}
+    setInterval(function () { if (active && !listening) { try { rec.start(); } catch (e) {} } }, 2500);
   }
 
   ov.addEventListener("click", function () {
     ov.remove();
-    say("Alpha online. Say Alpha, then your command.");
+    say("Alpha online. Speak your command.");
     setTimeout(startRec, 300);
   });
   $("aw-i").addEventListener("keydown", function (e) {
